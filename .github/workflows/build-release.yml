@@ -140,6 +140,17 @@ jobs:
         working-directory: upstream/packages/electron
         run: bun run prepare:ripgrep
 
+      # Upstream stages a macOS notification helper (resources/notifier and
+      # resources/notifier-macos) that electron-builder packages and
+      # after-pack.cjs verifies. Without this, packaging fails with
+      # "Packaged app contents check failed". Keep the target arch in sync
+      # with the --arm64 packaging step below.
+      - name: Build notifier
+        working-directory: upstream/packages/electron
+        env:
+          ELECTRON_BUILDER_ARCH: arm64
+        run: bun run build:notifier
+
       - name: Bundle main process
         working-directory: upstream/packages/electron
         run: bun run bundle:main
